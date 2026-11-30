@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A surprise for you</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Thambi+2:wght@400;600;800&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, a little cinematic — a gift being unwrapped
+   IDEA: a greeting card that plays like a tiny film, plus a card-maker desk behind it
+   PICTURE: full-screen night/sunlit sky with sparkles, balloons, confetti, a tappable cake
+   COLOUR and TYPE: three fixed palettes (rose, ocean, sunny); Baloo Thambi 2 (Latin + Tamil), Pacifico for the wish
+   LAYOUT: maker = one calm column form; player = one centred scene per screen */
+:root{color-scheme:light dark;--bg:light-dark(#fff7fa,#1a0b16);--card:light-dark(#ffffff,#26121f);--ink:light-dark(#2a1020,#fbe9f1);--mute:light-dark(#7a5a6a,#c9a9b9);--line:light-dark(#efd3df,#4a2a3c);--acc:light-dark(#c2185b,#ff7aa8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Baloo Thambi 2",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+/* ---------- maker ---------- */
+.maker{max-width:640px;margin:0 auto;padding:clamp(24px,5vw,56px) 18px 48px}
+.maker h1{font-size:clamp(32px,6vw,44px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+.maker h1 span{font-family:Pacifico,cursive;font-weight:400;color:var(--acc)}
+.lead{color:var(--mute);margin:0 0 24px;max-width:56ch}
+form{display:grid;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,28px)}
+label,legend{font-weight:600;display:grid;gap:6px}
+small{font-weight:400;color:var(--mute);font-size:14px}
+input[type=text],select,textarea,#oLink{width:100%;font-size:16px;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);min-height:46px}
+textarea{resize:vertical}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+fieldset{border:0;padding:0;margin:0}
+.sw{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.sw label{display:flex;align-items:center;gap:8px;font-weight:400;padding:8px 14px 8px 8px;border:1.5px solid var(--line);border-radius:999px;cursor:pointer;min-height:44px}
+.sw input{position:absolute;opacity:0;pointer-events:none}
+.sw i{width:26px;height:26px;border-radius:50%;display:block}
+.sw label:has(input:checked){border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.sw label:has(input:focus-visible){outline:3px solid var(--acc)}
+.tg{display:flex;flex-wrap:wrap;gap:8px 20px}
+.tg label{display:flex;align-items:center;gap:8px;font-weight:400;min-height:44px;cursor:pointer}
+.tg input{width:20px;height:20px;accent-color:var(--acc)}
+.link{background:none;border:0;color:var(--acc);padding:0;justify-self:start;cursor:pointer;text-decoration:underline;min-height:32px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:0;border-radius:14px;padding:12px 22px;min-height:48px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.primary{background:var(--acc);color:#fff;flex:1}
+.ghost{background:transparent;border:1.5px solid var(--line)}
+.wa{background:#1f9d55;color:#fff}
+#out{margin-top:20px;background:var(--card);border:2px solid var(--acc);border-radius:20px;padding:clamp(18px,4vw,26px);display:grid;gap:12px}
+#out h2{margin:0;font-size:22px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row .btn{flex:1}
+.note,.foot{color:var(--mute);font-size:14px;margin:0}
+.foot{margin-top:18px}
+.err{background:#ffe3e3;color:#7a1010;border-radius:12px;padding:10px 14px;margin:0 0 16px}
+
+/* ---------- player ---------- */
+#play{position:fixed;inset:0;overflow:hidden;background:var(--pbg);color:var(--pink);display:none}
+body.playing #play{display:block}body.playing .maker{display:none}
+body[data-t=rose]{--pbg:radial-gradient(120% 90% at 50% 0%,#7a1a52 0%,#3b0c2e 55%,#1d0617 100%);--pink:#fff1f6;--pa:#ffcf5a;--pb:#ff7aa8;--pc:#b388ff}
+body[data-t=ocean]{--pbg:radial-gradient(120% 90% at 50% 0%,#0f6273 0%,#073344 55%,#03141c 100%);--pink:#eafcff;--pa:#ffd166;--pb:#5ee0d0;--pc:#ff8fab}
+body[data-t=sunny]{--pbg:radial-gradient(120% 90% at 50% 0%,#fffbe8 0%,#ffe4b0 55%,#ffc58a 100%);--pink:#3b1d0e;--pa:#e8462b;--pb:#2a9d8f;--pc:#f4a300}
+.stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--pa);opacity:.0;animation:tw 3s infinite ease-in-out}
+@keyframes tw{50%{opacity:.85;transform:scale(1.6)}}
+.scr{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;opacity:0;visibility:hidden;transition:opacity .7s,visibility .7s}
+.scr.on{opacity:1;visibility:visible}
+.box{max-width:620px;width:100%;display:grid;gap:18px;justify-items:center}
+.hey{font-size:clamp(34px,8vw,56px);font-weight:800;line-height:1.05;margin:0}
+.sub{font-size:clamp(18px,4.5vw,24px);margin:0;opacity:.9}
+.big{font-size:20px;font-weight:800;border:0;border-radius:999px;padding:14px 34px;min-height:56px;background:var(--pa);color:#1d0617;cursor:pointer;box-shadow:0 10px 30px -8px var(--pa);animation:pulse 1.8s infinite}
+body[data-t=sunny] .big{color:#fff}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.arena{position:relative;width:min(100%,420px);height:220px}
+.arena .big{position:absolute;top:30px;left:calc(25% - 50px);animation:none}
+#bNo{position:absolute;top:30px;left:calc(75% - 45px);font-size:18px;font-weight:600;border:2px solid currentColor;background:transparent;border-radius:999px;padding:12px 26px;min-height:52px;cursor:pointer;transition:left .25s,top .25s}
+#type{font-size:clamp(26px,6.5vw,44px);font-weight:800;line-height:1.2;min-height:3.6em;margin:0;text-wrap:balance}
+#type::after{content:"";display:inline-block;width:3px;height:.9em;background:var(--pa);margin-left:4px;vertical-align:-.1em;animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+#num{font-size:clamp(120px,40vw,220px);font-weight:800;color:var(--pa);line-height:1}
+#num.pop{animation:pop .8s ease-out}
+@keyframes pop{0%{transform:scale(2.2);opacity:0}40%{opacity:1}100%{transform:scale(1)}}
+#s-wish{overflow-y:auto;place-items:start center}
+#s-wish .box{padding:min(10vh,80px) 0 40px}
+#wTitle{font-family:Pacifico,cursive;font-weight:400;font-size:clamp(40px,11vw,80px);line-height:1.15;margin:0;color:var(--pa);text-shadow:0 4px 24px rgba(0,0,0,.25);text-wrap:balance}
+#wTitle.ta{font-family:"Baloo Thambi 2",sans-serif;font-weight:800;font-size:clamp(32px,8vw,58px)}
+.in{animation:rise 1s both}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.96)}}
+#wMsg{font-size:clamp(18px,4.4vw,22px);max-width:34ch;margin:0;white-space:pre-line}
+#wFrom{font-weight:600;color:var(--pb);margin:0;font-size:19px}
+#cakeBox{display:grid;gap:6px;justify-items:center;margin-top:6px}
+#cake{width:200px;height:190px;cursor:pointer;background:none;border:0;padding:0}
+.flame{transform-origin:center bottom;transform-box:fill-box;animation:fl .35s infinite alternate}
+@keyframes fl{to{transform:scaleY(1.18) skewX(4deg)}}
+.out .flame{opacity:0;transition:opacity .3s}
+.smoke{opacity:0}
+.out .smoke{animation:sm 1.6s ease-out forwards}
+@keyframes sm{0%{opacity:.7;transform:translateY(0)}100%{opacity:0;transform:translateY(-40px)}}
+#final{font-size:clamp(20px,5vw,26px);font-weight:800;margin:0}
+.hide{display:none!important}
+.balloon{position:absolute;bottom:-140px;width:56px;height:70px;border-radius:50% 50% 48% 48%;animation:up linear forwards;pointer-events:none}
+.balloon::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:60px;background:currentColor;opacity:.5}
+@keyframes up{to{transform:translateY(-130vh) translateX(var(--dx))}}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.corner{position:absolute;top:12px;z-index:5;border:0;border-radius:999px;padding:8px 14px;min-height:40px;background:rgba(0,0,0,.25);color:#fff;cursor:pointer;font-size:14px}
+#bBack{left:12px}#bMute{right:12px}
+.replay{background:transparent;border:2px solid currentColor;border-radius:999px;padding:10px 24px;min-height:48px;cursor:pointer;font-weight:600}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body data-t="rose">
+
+<main class="maker" id="maker">
+  <h1>Birthday <span>surprise</span> maker</h1>
+  <p class="lead">Fill this in once for each person and tap “Create link”. They open the link and see a short story that ends with your birthday wish.</p>
+  <p class="err hide" id="err">That surprise link looks broken or incomplete. Make a fresh one below.</p>
+  <form id="f" autocomplete="off">
+    <div class="two">
+      <label>Their name<input type="text" id="iName" maxlength="40" required placeholder="e.g. Priya"></label>
+      <label>Your name <small>shown as “With love, …”</small><input type="text" id="iFrom" maxlength="40" placeholder="e.g. Karthik"></label>
+    </div>
+    <div class="two">
+      <label>Language
+        <select id="iLang">
+          <option value="en">English</option>
+          <option value="tg">Tanglish</option>
+          <option value="ta">தமிழ் (Tamil)</option>
+        </select>
+      </label>
+      <fieldset><legend>Theme</legend>
+        <div class="sw">
+          <label><input type="radio" name="t" value="rose" checked><i style="background:linear-gradient(135deg,#7a1a52,#ffcf5a)"></i>Rose</label>
+          <label><input type="radio" name="t" value="ocean"><i style="background:linear-gradient(135deg,#0f6273,#5ee0d0)"></i>Ocean</label>
+          <label><input type="radio" name="t" value="sunny"><i style="background:linear-gradient(135deg,#ffe4b0,#e8462b)"></i>Sunny</label>
+        </div>
+      </fieldset>
+    </div>
+    <label>Story lines <small>one per line, typed out one by one before the wish. Edit freely.</small>
+      <textarea id="iLines" rows="4"></textarea></label>
+    <button type="button" class="link" id="bReset">Reset to the default lines</button>
+    <label>Your birthday message <small>leave empty to use a ready-made one</small>
+      <textarea id="iMsg" rows="4" maxlength="600"></textarea></label>
+    <div class="tg">
+      <label><input type="checkbox" id="iQ" checked>“Ready?” question with a runaway “No” button</label>
+      <label><input type="checkbox" id="iC" checked>Cake to tap at the end</label>
+      <label><input type="checkbox" id="iM" checked>Music</label>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn ghost" id="bPrev">Preview</button>
+      <button type="submit" class="btn primary">Create link</button>
+    </div>
+  </form>
+  <section id="out" hidden aria-live="polite">
+    <h2>Link ready for <span id="oName"></span> 🎉</h2>
+    <input id="oLink" readonly aria-label="Surprise link">
+    <div class="row">
+      <button type="button" class="btn primary" id="bCopy">Copy link</button>
+      <a class="btn wa" id="aWa" target="_blank" rel="noopener">Send on WhatsApp</a>
+    </div>
+    <p class="note" id="oNote">Tip: tap Preview first to check spelling. Every link is fixed once made, so to fix a typo just make a new one.</p>
+  </section>
+  <p class="foot">Photos aren’t supported yet. Nothing you type is stored on a server: the details live inside the link itself.</p>
+</main>
+
+<div id="play" aria-live="polite">
+  <div class="stars" id="stars"></div>
+  <canvas id="fx"></canvas>
+  <button class="corner hide" id="bBack" type="button">← Back to maker</button>
+  <button class="corner" id="bMute" type="button" aria-label="Mute music">🔊</button>
+
+  <section class="scr" id="s-teaser"><div class="box">
+    <p class="hey" id="tHey"></p><p class="sub" id="tSub"></p>
+    <button class="big" id="bOpen" type="button"></button>
+  </div></section>
+
+  <section class="scr" id="s-q"><div class="box">
+    <p class="hey" id="qText" style="font-size:clamp(28px,7vw,44px)"></p>
+    <p class="sub" id="qDodge">&nbsp;</p>
+    <div class="arena" id="arena">
+      <button class="big" id="bYes" type="button"></button>
+      <button id="bNo" type="button"></button>
+    </div>
+  </div></section>
+
+  <section class="scr" id="s-story"><div class="box"><p id="type"></p></div></section>
+  <section class="scr" id="s-count"><div id="num">3</div></section>
+
+  <section class="scr" id="s-wish"><div class="box">
+    <h1 id="wTitle"></h1>
+    <p id="wMsg" class="hide"></p>
+    <p id="wFrom" class="hide"></p>
+    <div id="cakeBox" class="hide">
+      <button id="cake" type="button" aria-label="Blow out the candles">
+        <svg viewBox="0 0 200 190" width="200" height="190" aria-hidden="true">
+          <ellipse cx="100" cy="172" rx="88" ry="12" fill="rgba(0,0,0,.2)"/>
+          <rect x="30" y="110" width="140" height="58" rx="10" fill="#f8b4c8"/>
+          <rect x="30" y="110" width="140" height="16" rx="8" fill="#fff"/>
+          <path d="M30 124 q12 14 23 0 t23 0 t23 0 t23 0 t23 0 t25 0 v-6 H30z" fill="#fff"/>
+          <rect x="48" y="74" width="104" height="40" rx="9" fill="#ffd6a5"/>
+          <rect x="48" y="74" width="104" height="12" rx="6" fill="#fff"/>
+          <g fill="#ff7aa8"><circle cx="60" cy="146" r="4"/><circle cx="100" cy="150" r="4"/><circle cx="140" cy="146" r="4"/><circle cx="80" cy="98" r="3"/><circle cx="120" cy="98" r="3"/></g>
+          <g><rect x="68" y="44" width="8" height="32" rx="3" fill="#8ecae6"/><rect x="96" y="38" width="8" height="38" rx="3" fill="#ffb703"/><rect x="124" y="44" width="8" height="32" rx="3" fill="#b388ff"/></g>
+          <g class="flame" ><path d="M72 42 c-6-8 0-16 0-20 c4 6 8 12 0 20z" fill="#ffb703"/></g>
+          <g class="flame"><path d="M100 36 c-6-8 0-16 0-20 c4 6 8 12 0 20z" fill="#ffb703"/></g>
+          <g class="flame"><path d="M128 42 c-6-8 0-16 0-20 c4 6 8 12 0 20z" fill="#ffb703"/></g>
+          <g class="smoke" fill="#bbb"><circle cx="72" cy="34" r="5"/><circle cx="100" cy="28" r="5"/><circle cx="128" cy="34" r="5"/></g>
+        </svg>
+      </button>
+      <p class="sub" id="cHint"></p>
+    </div>
+    <p id="final" class="hide"></p>
+    <button class="replay hide" id="bReplay" type="button"></button>
+  </div></section>
+</div>
+
+<script>
+{
+// Public link of this page; the maker appends #code to it.
+const BASE = '';
+
+const T = {
+  en:{hey:'Hey {n}…',sub:'Someone made something just for you 👀',open:'Tap to open',q:'Are you ready for a surprise?',yes:'Yes!',no:'No',
+      dodge:['Nope, try again 😜','Too slow!','Not an option 😄','Just say yes!'],
+      lines:['Today is not a normal day…','The world got a little brighter on this date…','Because someone very special was born…','And that someone is YOU ✨'],
+      wish:'Happy Birthday, {n}!',from:'With love, {f}',cake:'Make a wish, then tap the cake 🕯️',after:'May all your wishes come true 💛',replay:'Watch again',
+      msg:'Wishing you a year full of laughter, good health and everything you have been hoping for. Thank you for being you. Have the best day!'},
+  tg:{hey:'Hey {n}…',sub:'Unakkaga oru chinna surprise ready 👀',open:'Open pannu',q:'Surprise-ku ready-ah?',yes:'Ready!',no:'Illa',
+      dodge:['Escape aaga mudiyaadhu 😜','Romba slow!','Adhu option-e illa 😄','Ready-nu sollu!'],
+      lines:['Innaiku normal day illa…','Indha naal dhaan ulagam konjam brightaachu…','Yenna oru special person porandha naal…','Andha special person… NEE dhaan ✨'],
+      wish:'Happy Birthday, {n}!',from:'Anbudan, {f}',cake:'Wish pannittu cake-ah tap pannu 🕯️',after:'Un ellaa aasaigalum niraiveranum 💛',replay:'Innoru dhadava paaru',
+      msg:'Indha varusham fulla santhoshamum, nalla health-um, nee ninaikkira ellaamum kidaikkanum. Enjoy your day!'},
+  ta:{hey:'ஹே {n}…',sub:'உனக்காக ஒரு சின்ன சர்ப்ரைஸ் 👀',open:'திற',q:'சர்ப்ரைஸுக்கு ரெடியா?',yes:'ரெடி!',no:'இல்லை',
+      dodge:['தப்பிக்க முடியாது 😜','ரொம்ப மெதுவா!','அது ஆப்ஷனே இல்லை 😄','ரெடின்னு சொல்லு!'],
+      lines:['இன்று சாதாரண நாள் இல்லை…','இந்த நாளில்தான் உலகம் கொஞ்சம் பிரகாசமானது…','ஏனென்றால் ஒரு சிறப்பானவர் பிறந்த நாள்…','அந்த சிறப்பானவர்… நீ தான் ✨'],
+      wish:'இனிய பிறந்தநாள் வாழ்த்துகள், {n}!',from:'அன்புடன், {f}',cake:'ஒரு வேண்டுதல் செய்து கேக்கைத் தொடு 🕯️',after:'உன் எல்லா ஆசைகளும் நிறைவேறட்டும் 💛',replay:'மீண்டும் பார்',
+      msg:'இந்த ஆண்டு முழுவதும் மகிழ்ச்சியும், நல்ல ஆரோக்கியமும், நீ விரும்பும் எல்லாமும் கிடைக்கட்டும். இனிய நாளாக அமையட்டும்!'}
+};
+
+const $ = id => document.getElementById(id);
+const fill = (s, d) => s.replace('{n}', d.n).replace('{f}', d.f || '');
+
+/* ---- link encoding: JSON -> UTF-8 -> base62 (letters + digits only, safe in #hash) ---- */
+const AL = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+function encode(obj){
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  let hex = '01'; for (const b of bytes) hex += b.toString(16).padStart(2,'0');
+  let n = BigInt('0x'+hex), s = '';
+  while (n > 0n){ s = AL[Number(n % 62n)] + s; n /= 62n; }
+  return 'g' + s;
+}
+function decode(code){
+  if (!code || code[0] !== 'g') return null;
+  let n = 0n;
+  for (const ch of code.slice(1)){ const i = AL.indexOf(ch); if (i < 0) return null; n = n*62n + BigInt(i); }
+  let hex = n.toString(16); if (hex.length % 2) hex = '0'+hex;
+  const bytes = new Uint8Array(hex.length/2);
+  for (let i=0;i<bytes.length;i++) bytes[i] = parseInt(hex.substr(i*2,2),16);
+  if (bytes[0] !== 1) return null;
+  const d = JSON.parse(new TextDecoder().decode(bytes.slice(1)));
+  if (!d || typeof d.n !== 'string' || !d.n) return null;
+  return d;
+}
+
+/* ---------------- maker ---------------- */
+const f = $('f'), iLang = $('iLang'), iLines = $('iLines');
+let linesDirty = false;
+const preset = l => T[l].lines.join('\n');
+function collect(){
+  const lang = iLang.value;
+  const lines = iLines.value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,8);
+  return { v:1, n:$('iName').value.trim(), f:$('iFrom').value.trim(), l:lang,
+    t:(f.querySelector('input[name=t]:checked')||{}).value||'rose',
+    s:lines.length ? lines : T[lang].lines, m:$('iMsg').value.trim(),
+    q:$('iQ').checked?1:0, c:$('iC').checked?1:0, mu:$('iM').checked?1:0 };
+}
+function save(){ try{ const d=collect(); d.dirty=linesDirty; d.rawLines=iLines.value; localStorage.setItem('bdmaker', JSON.stringify(d)); }catch(e){} }
+function restore(){
+  let d=null; try{ d = JSON.parse(localStorage.getItem('bdmaker')); }catch(e){}
+  if (!d){ iLines.value = preset('en'); return; }
+  $('iName').value=d.n||''; $('iFrom').value=d.f||''; iLang.value=T[d.l]?d.l:'en';
+  const r=f.querySelector(`input[name=t][value="${d.t}"]`); if(r) r.checked=true;
+  linesDirty=!!d.dirty; iLines.value = linesDirty ? (d.rawLines||'') : preset(iLang.value);
+  $('iMsg').value=d.m||''; $('iQ').checked=d.q!==0; $('iC').checked=d.c!==0; $('iM').checked=d.mu!==0;
+}
+function setPlaceholder(){ $('iMsg').placeholder = T[iLang.value].msg; }
+iLang.addEventListener('change', ()=>{ if(!linesDirty) iLines.value = preset(iLang.value); setPlaceholder(); save(); });
+iLines.addEventListener('input', ()=>{ linesDirty = true; });
+$('bReset').addEventListener('click', ()=>{ linesDirty=false; iLines.value=preset(iLang.value); save(); });
+f.addEventListener('input', save);
+
+f.addEventListener('submit', e=>{
+  e.preventDefault();
+  const d = collect(); if(!d.n){ $('iName').focus(); return; }
+  const code = encode(d);
+  const link = (BASE || location.href.split('#')[0]) + '#' + code;
+  $('oName').textContent = d.n;
+  $('oLink').value = link;
+  $('aWa').href = 'https://wa.me/?text=' + encodeURIComponent('🎁 ' + link);
+  $('out').hidden = false;
+  $('out').scrollIntoView({behavior:'smooth', block:'start'});
+});
+$('bCopy').addEventListener('click', async ()=>{
+  const inp=$('oLink');
+  try{ await navigator.clipboard.writeText(inp.value); $('bCopy').textContent='Copied ✓'; }
+  catch(e){ inp.focus(); inp.select(); $('bCopy').textContent='Selected, press copy'; }
+  setTimeout(()=>{$('bCopy').textContent='Copy link';}, 2200);
+});
+let previewing = false;
+$('bPrev').addEventListener('click', ()=>{
+  const d = collect(); if(!d.n){ $('iName').focus(); return; }
+  previewing = true; initAudio(); location.hash = encode(d);
+});
+$('bBack').addEventListener('click', ()=>{ previewing=false; location.hash=''; });
+
+/* ---------------- audio: Happy Birthday melody (public domain) ---------------- */
+let ac = null, muted = false, master = null;
+function initAudio(){
+  if (ac) { ac.resume && ac.resume(); return; }
+  try{ ac = new (window.AudioContext||window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = .22; master.connect(ac.destination); ac.resume(); }catch(e){ ac=null; }
+}
+function tune(){
+  if (!ac || muted || !cur || !cur.mu) return;
+  const N=[[67,.75],[67,.25],[69,1],[67,1],[72,1],[71,2],[67,.75],[67,.25],[69,1],[67,1],[74,1],[72,2],
+           [67,.75],[67,.25],[79,1],[76,1],[72,1],[71,1],[69,2],[77,.75],[77,.25],[76,1],[72,1],[74,1],[72,3]];
+  let t = ac.currentTime + .15; const beat = .4;
+  for (const [m,dur] of N){
+    for (const [mul,vol,type] of [[1,1,'triangle'],[2,.25,'sine']]){
+      const o=ac.createOscillator(), g=ac.createGain();
+      o.type=type; o.frequency.value = 440*2**((m-69)/12)*mul;
+      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+dur*beat*1.6);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t+dur*beat*1.7);
+    }
+    t += dur*beat;
+  }
+}
+$('bMute').addEventListener('click', ()=>{
+  muted=!muted; $('bMute').textContent = muted?'🔇':'🔊';
+  if (master) master.gain.value = muted ? 0 : .22;
+});
+
+/* ---------------- effects ---------------- */
+const cv=$('fx'), cx=cv.getContext('2d'); let parts=[], raf=0;
+function sizeCv(){ const r=window.devicePixelRatio||1; cv.width=innerWidth*r; cv.height=innerHeight*r; cx.setTransform(r,0,0,r,0,0); }
+addEventListener('resize', sizeCv);
+function pal(){ const s=getComputedStyle(document.body); return ['--pa','--pb','--pc'].map(v=>s.getPropertyValue(v).trim()).concat(['#ffffff','#ffd166']); }
+function burst(n){
+  sizeCv(); const P=pal();
+  for(let i=0;i<n;i++) parts.push({x:innerWidth/2+(Math.random()-.5)*innerWidth*.4,y:innerHeight*.35,vx:(Math.random()-.5)*11,vy:-Math.random()*12-3,
+    w:6+Math.random()*6,h:8+Math.random()*8,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:P[i%P.length],life:220+Math.random()*80});
+  if(!raf) raf=requestAnimationFrame(step);
+}
+function step(){
+  cx.clearRect(0,0,innerWidth,innerHeight);
+  parts = parts.filter(p=>p.life-->0 && p.y<innerHeight+40);
+  for(const p of parts){ p.vy+=.22; p.vx*=.99; p.x+=p.vx; p.y+=p.vy; p.r+=p.vr;
+    cx.save(); cx.translate(p.x,p.y); cx.rotate(p.r); cx.fillStyle=p.c; cx.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*2))); cx.restore(); }
+  raf = parts.length ? requestAnimationFrame(step) : 0;
+}
+function balloons(){
+  const P=pal(), play=$('play');
+  for(let i=0;i<9;i++){
+    const b=document.createElement('div'); b.className='balloon';
+    b.style.left=(5+Math.random()*90)+'%'; b.style.background=P[i%3]; b.style.color=P[i%3];
+    b.style.setProperty('--dx',((Math.random()-.5)*120)+'px');
+    b.style.animationDuration=(6+Math.random()*4)+'s'; b.style.animationDelay=(Math.random()*1.5)+'s';
+    play.appendChild(b); setTimeout(()=>b.remove(), 12000);
+  }
+}
+(function stars(){ let h=''; for(let i=0;i<40;i++) h+=`<i style="left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${(Math.random()*3).toFixed(2)}s"></i>`; $('stars').innerHTML=h; })();
+
+/* ---------------- player ---------------- */
+let cur=null, run=0;
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+const show = name => document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on', s.id==='s-'+name));
+const seg = (typeof Intl!=='undefined' && Intl.Segmenter) ? new Intl.Segmenter() : null;
+async function type(el, text, tok){
+  const chars = seg ? Array.from(seg.segment(text), s=>s.segment) : Array.from(text);
+  el.textContent='';
+  for (const ch of chars){ if(tok!==run) return; el.textContent += ch; await sleep(ch===' '?40:65); }
+}
+
+function startPlay(d){
+  run++; cur=d; const L=T[d.l]||T.en;
+  document.body.dataset.t = ['rose','ocean','sunny'].includes(d.t) ? d.t : 'rose';
+  document.body.classList.add('playing'); $('err').classList.add('hide');
+  $('bBack').classList.toggle('hide', !previewing);
+  $('bMute').classList.toggle('hide', !d.mu);
+  $('tHey').textContent=fill(L.hey,d); $('tSub').textContent=L.sub; $('bOpen').textContent=L.open;
+  $('qText').textContent=L.q; $('bYes').textContent=L.yes; $('bNo').textContent=L.no; $('qDodge').innerHTML='&nbsp;';
+  $('bNo').style.left=''; $('bNo').style.top=''; dodges=0;
+  $('wTitle').textContent=fill(L.wish,d); $('wTitle').classList.toggle('ta', d.l==='ta');
+  $('wMsg').textContent = d.m || L.msg; $('wFrom').textContent = d.f ? fill(L.from,d) : '';
+  $('cHint').textContent=L.cake; $('final').textContent=L.after; $('bReplay').textContent=L.replay;
+  ['wMsg','wFrom','cakeBox','final','bReplay'].forEach(id=>$(id).classList.add('hide'));
+  $('wTitle').classList.remove('in'); $('cake').classList.remove('out'); blown=false;
+  show('teaser');
+}
+$('bOpen').addEventListener('click', ()=>{ initAudio(); cur.q ? show('q') : story(); });
+let dodges=0;
+function dodge(e){
+  if(e) e.preventDefault();
+  const L=T[cur.l]||T.en, a=$('arena').getBoundingClientRect(), b=$('bNo');
+  dodges++;
+  b.style.left = Math.max(0, Math.random()*(a.width - b.offsetWidth))+'px';
+  b.style.top  = Math.max(0, Math.random()*(a.height - b.offsetHeight))+'px';
+  $('qDodge').textContent = L.dodge[(dodges-1)%L.dodge.length];
+  if(dodges>=5){ b.textContent=L.yes; b.onclick=story; b.removeEventListener('pointerenter',dodge); b.removeEventListener('pointerdown',dodge); }
+}
+$('bNo').addEventListener('pointerenter', dodge);
+$('bNo').addEventListener('pointerdown', dodge);
+$('bYes').addEventListener('click', ()=>story());
+
+async function story(){
+  const tok=++run; show('story');
+  $('bNo').onclick=null; $('bNo').addEventListener('pointerenter',dodge); $('bNo').addEventListener('pointerdown',dodge);
+  await sleep(700);
+  for (const line of cur.s){ if(tok!==run) return; await type($('type'), line, tok); await sleep(1500); }
+  if(tok!==run) return;
+  show('count');
+  for (const n of [3,2,1]){ if(tok!==run) return; const el=$('num'); el.textContent=n; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); await sleep(900); }
+  if(tok!==run) return;
+  wish(tok);
+}
+async function wish(tok){
+  show('wish'); $('s-wish').scrollTop=0;
+  $('wTitle').classList.add('in'); burst(180); balloons(); tune();
+  await sleep(1300); if(tok!==run) return;
+  $('wMsg').classList.remove('hide'); $('wMsg').classList.add('in');
+  if(cur.f){ $('wFrom').classList.remove('hide'); $('wFrom').classList.add('in'); }
+  await sleep(1800); if(tok!==run) return;
+  if(cur.c){ $('cakeBox').classList.remove('hide'); $('cakeBox').classList.add('in'); }
+  else { $('final').classList.remove('hide'); $('final').classList.add('in'); $('bReplay').classList.remove('hide'); }
+}
+let blown=false;
+$('cake').addEventListener('click', ()=>{
+  if(blown) return; blown=true;
+  $('cake').classList.add('out'); burst(220);
+  setTimeout(()=>{ $('cHint').classList.add('hide'); $('final').classList.remove('hide'); $('final').classList.add('in'); $('bReplay').classList.remove('hide'); }, 700);
+});
+$('bReplay').addEventListener('click', ()=>{ $('cHint').classList.remove('hide'); startPlay(cur); });
+
+/* ---------------- routing ---------------- */
+function route(){
+  const h = location.hash.slice(1);
+  let d=null; try{ d = h ? decode(h) : null; }catch(e){ d=null; }
+  if (d){ startPlay(d); return; }
+  run++; document.body.classList.remove('playing'); document.body.dataset.t='rose';
+  $('err').classList.toggle('hide', !h);
+}
+addEventListener('hashchange', route);
+restore(); setPlaceholder(); route();
+}
+</script>
+</body>
+</html>
